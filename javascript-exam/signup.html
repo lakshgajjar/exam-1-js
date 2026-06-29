@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+
+</html>
+
+<body>
+
+    <div class="auth-box">
+        <div class="card">
+            <h2>Signup</h2>
+            <form id="signupForm">
+                <input type="text" id="name" placeholder="Full Name">
+                <input type="email" id="email" placeholder="Email">
+                <input type="password" id="password" placeholder="Password">
+                <button class="btn-primary">
+                    Create Account
+                </button>
+            </form>
+            <p class="error" id="signupError"></p>
+            <p>Already have account?<a href="./login.html">Login</a></p>
+        </div>
+    </div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+
+        document.getElementById("signupForm").addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            let name = document.getElementById("name").value;
+            let email = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
+
+            if (name === "" || email === "" || password === "") {
+                document.getElementById("signupError").innerText = "All Fields Are Required";
+                return;
+            }
+
+            for (let i = 0; i < users.length; i++) {
+                if (users[i].email === email) {
+                    document.getElementById("signupError").innerText = "Email Already Exists";
+                    return;
+                }
+            }
+
+            let newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password
+            };
+
+            users.push(newUser);
+
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Signup Successful");
+            window.location.href = "login.html";
+        });
+    </script>
+</body>
+
+</html>

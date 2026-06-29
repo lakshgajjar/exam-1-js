@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+
+<body>
+
+    <div class="auth-box">
+        <div class="card">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="email" id="email" placeholder="Email">
+                <input type="password" id="password" placeholder="Password">
+                <button class="btn-success">
+                    Login
+                </button>
+            </form>
+            <p class="error" id="loginError"></p>
+            <p>New User?<a href="signup.html">Signup</a></p>
+        </div>
+    </div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            let email = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
+
+            for (let i = 0; i < users.length; i++) {
+
+                if (users[i].email === email && users[i].password === password) {
+                    localStorage.setItem("currentUser", JSON.stringify(users[i]));
+
+                    window.location.href = "index.html";
+                    return;
+                }
+            }
+            document.getElementById("loginError").innerText = "Invalid Email Or Password";
+        });
+    </script>
+</body>
+
+</html>

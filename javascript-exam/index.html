@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseHub</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="container nav-content">
+            <h2>ExpenseHub</h2>
+            <button onclick="logout()" class="btn-danger">
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>Add Expense</h3>
+            <form id="form">
+                <div class="form-grid">
+                    <input type="text" id="expenseName" placeholder="Expense Name">
+                    <input type="number" id="amount" placeholder="Amount">
+                    <input type="date" id="date">
+                    <select id="category">
+                        <option value="">Category</option>
+                        <option>Food</option>
+                        <option>Travel</option>
+                        <option>Shopping</option>
+                        <option>Bills</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <button class="btn-primary">
+                    Add Expense
+                </button>
+            </form>
+            <p class="error" id="expenseError"></p>
+            <div class="controls">
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option>Food</option>
+                    <option>Travel</option>
+                    <option>Shopping</option>
+                    <option>Bills</option>
+                    <option>Other</option>
+                </select>
+                <select id="sortDate">
+                    <option value="asc">Date Ascending</option>
+                    <option value="desc">Date Descending</option>
+                </select>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+        if (currentUser == null) {
+            alert("Please Login First");
+            window.location.href = "login.html";
+        }
+
+        let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+        document.getElementById("form").addEventListener("submit", addExpense);
+        document.getElementById("filterCategory").addEventListener("change", loadExpenses);
+
+        function addExpense(event) {
+
+            event.preventDefault();
+
+            let name = document.getElementById("expenseName").value;
+            let amount = document.getElementById("amount").value;
+            let date = document.getElementById("date").value;
+            let category = document.getElementById("category").value;
+
+            if (name == "" || amount == "" || date == "" || category == "") {
+                alert("Please Fill All Fields");
+                return;
+            }
+
+            let expense = {
+                id: Date.now(),
+                userId: currentUser.id,
+                name: name,
+                amount: amount,
+                date: date,
+                category: category
+            };
+
+            expenses.push(expense);
+
+            localStorage.setItem(
+                "expenses",
+                JSON.stringify(expenses)
+            );
+
+            document.getElementById("form").reset();
+
+            loadExpenses();
+        }
+
+        function loadExpenses() {
+            let categoryFilter = document.getElementById("filterCategory").value;
+            let data = "";
+
+            for (let i = 0; i < expenses.length; i++) {
+                if (expenses[i].userId == currentUser.id) {
+                    if (categoryFilter == "" || expenses[i].category == categoryFilter) {
+                        data += `
+                <tr>
+                    <td>${expenses[i].name}</td>
+                    <td>₹${expenses[i].amount}</td>
+                    <td>${expenses[i].date}</td>
+                    <td>${expenses[i].category}</td>
+                    <td>
+                        <button class="btn-warning"
+                        onclick="editExpense(${expenses[i].id})">
+                            Edit
+                        </button>
+
+                        <button class="btn-danger"
+                        onclick="deleteExpense(${expenses[i].id})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                `;
+                    }
+                }
+            }
+            document.getElementById("expenseTable").innerHTML = data;
+        }
+
+        function editExpense(id) {
+
+            let newName = prompt("Enter New Expense Name");
+
+            if (newName == "" || newName == null) {
+                return;
+            }
+
+            for (let i = 0; i < expenses.length; i++) {
+
+                if (expenses[i].id == id) {
+                    expenses[i].name = newName;
+                    break;
+                }
+            }
+
+            localStorage.setItem(
+                "expenses",
+                JSON.stringify(expenses)
+            );
+            loadExpenses();
+        }
+
+        function deleteExpense(id) {
+            let newExpenses = [];
+            for (let i = 0; i < expenses.length; i++) {
+                if (expenses[i].id != id) {
+                    newExpenses.push(expenses[i]);
+                }
+            }
+            expenses = newExpenses;
+            localStorage.setItem(
+                "expenses",
+                JSON.stringify(expenses)
+            );
+            loadExpenses();
+        }
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+
+        loadExpenses();
+    </script>
+</body>
+
+</html>
